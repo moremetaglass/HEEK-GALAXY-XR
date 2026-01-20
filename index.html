@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HEEK - 갤럭시 XR 시력 설정</title>
+  <style>
+    :root { --primary: #000000; --accent: #4a90e2; --bg: #fdfdfd; }
+    
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+      background-color: var(--bg); 
+      margin: 0; 
+      padding: 15px; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      min-height: 100vh; 
+      color: #333; 
+    }
+
+    .container { 
+      background: #ffffff; 
+      width: 100%; 
+      max-width: 600px; 
+      padding: 40px 25px; 
+      border-radius: 30px; 
+      box-sizing: border-box; 
+      text-align: center; 
+      margin: auto;
+    }
+
+    h2 { 
+      font-size: 26px; 
+      margin-bottom: 10px; 
+      font-weight: 900; 
+      letter-spacing: -1px; 
+    }
+
+    .desc { 
+      font-size: 15px; 
+      color: #777; 
+      margin-bottom: 30px; 
+      line-height: 1.5; 
+    }
+    
+    .eye-grid { 
+      display: grid; 
+      grid-template-columns: 1fr 1fr; 
+      gap: 20px; 
+      margin-bottom: 30px; 
+    }
+    
+    @media (max-width: 550px) { 
+      .eye-grid { grid-template-columns: 1fr; } 
+    }
+    
+    .card { 
+      background: #ffffff; 
+      border: 1px solid #f0f0f0; 
+      padding: 25px; 
+      border-radius: 25px; 
+      text-align: center; 
+      box-shadow: 0 4px 15px rgba(0,0,0,0.03); 
+    }
+
+    .card-title { 
+      font-size: 14px; 
+      font-weight: 800; 
+      color: var(--accent); 
+      margin-bottom: 20px; 
+      display: block; 
+      border-bottom: 1px solid #eee; 
+      padding-bottom: 10px; 
+    }
+
+    .input-group { margin-bottom: 18px; }
+    
+    .input-label { 
+      font-size: 12px; 
+      color: #999; 
+      margin-bottom: 8px; 
+      display: block; 
+      font-weight: 600; 
+    }
+    
+    .stepper { 
+      display: flex; 
+      align-items: center; 
+      justify-content: space-between;
+      background: #f1f3f5; 
+      border-radius: 15px; 
+      padding: 5px; 
+      height: 45px; 
+    }
+
+    .stepper button { 
+      width: 40px; 
+      height: 35px; 
+      border: none; 
+      background: white; 
+      border-radius: 10px; 
+      cursor: pointer; 
+      font-size: 18px; 
+      font-weight: bold; 
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05); 
+    }
+
+    .stepper input { 
+      flex: 1; 
+      border: none; 
+      background: transparent; 
+      text-align: center; 
+      font-size: 16px; 
+      font-weight: 800; 
+      outline: none; 
+      width: 60px; 
+    }
+    
+    .axis-input { 
+      width: 100%; 
+      border: none; 
+      background: #f1f3f5; 
+      border-radius: 15px; 
+      height: 45px; 
+      text-align: center; 
+      font-size: 16px; 
+      font-weight: 800; 
+      outline: none; 
+      box-sizing: border-box; 
+    }
+    
+    .axis-input:disabled { 
+      background-color: #f8f9fa; 
+      color: #ccc; 
+      cursor: not-allowed; 
+    }
+
+    .btn-submit { 
+      width: 100%; 
+      padding: 22px; 
+      background: var(--primary); 
+      color: white; 
+      border: none; 
+      border-radius: 50px; 
+      font-size: 18px; 
+      font-weight: 800; 
+      cursor: pointer; 
+      margin-top: 15px; 
+    }
+
+    #qr-container { 
+      margin-top: 30px; 
+      display: none; 
+      padding: 30px; 
+      border-radius: 30px; 
+      background: #f9f9f9; 
+      border: 2px dashed #eee; 
+      animation: fadeIn 0.5s; 
+    }
+
+    #qrcode { 
+      display: inline-block; 
+      padding: 15px; 
+      background: white; 
+      border-radius: 15px; 
+      margin-bottom: 20px; 
+    }
+
+    #qrcode img { 
+      width: 220px; 
+      height: 220px; 
+      display: block; 
+    }
+
+    .guide-box { 
+      background: #e8f0fe; 
+      padding: 25px; 
+      border-radius: 20px; 
+      text-align: left; 
+    }
+    
+    .guide-box h4 { margin: 0 0 15px 0; color: #1a73e8; font-size: 17px; }
+    .guide-box ol { margin: 0; padding-left: 0; list-style: none; font-size: 14px; line-height: 1.8; color: #444; }
+    .guide-box li { margin-bottom: 10px; display: flex; align-items: flex-start; }
+    .guide-box li span { margin-right: 8px; }
+    .guide-box b { color: #000; font-weight: 800; }
+
+    @keyframes fadeIn { 
+      from { opacity: 0; transform: translateY(10px); } 
+      to { opacity: 1; transform: translateY(0); } 
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>HEEK 갤럭시 XR 시력 설정</h2>
+  <p class="desc">히크 렌즈가이드를 위한 시력 QR 생성기</p>
+
+  <div class="eye-grid">
+    <div class="card">
+      <span class="card-title">L 왼쪽 눈 (LEFT)</span>
+      <div class="input-group">
+        <span class="input-label">SPH (도수)</span>
+        <div class="stepper">
+          <button onclick="changeValue('ls', -0.25)">-</button>
+          <input id="ls" type="text" value="0.00" onblur="formatInput(this)" oninput="updateAxis()">
+          <button onclick="changeValue('ls', 0.25)">+</button>
+        </div>
+      </div>
+      <div class="input-group">
+        <span class="input-label">CYL (난시)</span>
+        <div class="stepper">
+          <button onclick="changeValue('lc', -0.25)">-</button>
+          <input id="lc" type="text" value="0.00" onblur="formatInput(this)" oninput="updateAxis()">
+          <button onclick="changeValue('lc', 0.25)">+</button>
+        </div>
+      </div>
+      <div class="input-group">
+        <span class="input-label">AXIS (난시축)</span>
+        <input id="la" class="axis-input" type="number" placeholder="0" disabled>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="card-title">R 오른쪽 눈 (RIGHT)</span>
+      <div class="input-group">
+        <span class="input-label">SPH (도수)</span>
+        <div class="stepper">
+          <button onclick="changeValue('rs', -0.25)">-</button>
+          <input id="rs" type="text" value="0.00" onblur="formatInput(this)" oninput="updateAxis()">
+          <button onclick="changeValue('rs', 0.25)">+</button>
+        </div>
+      </div>
+      <div class="input-group">
+        <span class="input-label">CYL (난시)</span>
+        <div class="stepper">
+          <button onclick="changeValue('rc', -0.25)">-</button>
+          <input id="rc" type="text" value="0.00" onblur="formatInput(this)" oninput="updateAxis()">
+          <button onclick="changeValue('rc', 0.25)">+</button>
+        </div>
+      </div>
+      <div class="input-group">
+        <span class="input-label">AXIS (난시축)</span>
+        <input id="ra" class="axis-input" type="number" placeholder="0" disabled>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-submit" onclick="makeQR()">시력 QR 코드 생성</button>
+
+  <div id="qr-container">
+    <div id="qrcode"></div>
+    <div class="guide-box">
+      <h4>📱 시력 QR 코드 등록 방법</h4>
+      <ol>
+        <li><span>1️⃣</span> <div><b>갤럭시 XR</b>을 착용하고 <b>설정</b> 화면을 엽니다.</div></li>
+        <li><span>2️⃣</span> <div><b>입력</b> → <b>시선 보정</b> → <b>시력 교정용 렌즈</b>로 이동합니다.</div></li>
+        <li><span>3️⃣</span> <div><b>새 렌즈 추가</b>를 선택한 후, <b>QR 코드</b>를 카메라에 비춰주세요.</div></li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<script>
+function formatNumber(num) {
+  const fixed = parseFloat(num).toFixed(2);
+  return num > 0 ? "+" + fixed : fixed;
+}
+
+function changeValue(id, step) {
+  const el = document.getElementById(id);
+  el.value = formatNumber(parseFloat(el.value || 0) + step);
+  updateAxis();
+}
+
+function formatInput(input) {
+  input.value = formatNumber(parseFloat(input.value || 0));
+  updateAxis();
+}
+
+function updateAxis() {
+  const lc = parseFloat(document.getElementById('lc').value || 0);
+  const rc = parseFloat(document.getElementById('rc').value || 0);
+  document.getElementById('la').disabled = (lc === 0);
+  document.getElementById('ra').disabled = (rc === 0);
+  if (lc === 0) document.getElementById('la').value = "";
+  if (rc === 0) document.getElementById('ra').value = "";
+}
+
+function makeQR() {
+  const lc = parseFloat(document.getElementById('lc').value || 0);
+  const rc = parseFloat(document.getElementById('rc').value || 0);
+  const laInput = document.getElementById('la').value;
+  const raInput = document.getElementById('ra').value;
+
+  if (lc !== 0 && laInput === "") {
+    alert("왼쪽 눈의 난시축(AXIS)을 입력해주세요.");
+    document.getElementById('la').focus();
+    return;
+  }
+  if (rc !== 0 && raInput === "") {
+    alert("오른쪽 눈의 난시축(AXIS)을 입력해주세요.");
+    document.getElementById('ra').focus();
+    return;
+  }
+
+  const getCappedVal = (sId, cId, aId) => {
+    let s = parseFloat(document.getElementById(sId).value || 0);
+    let c = parseFloat(document.getElementById(cId).value || 0);
+    let a = parseInt(document.getElementById(aId).value) || 0;
+    let sum = s + c;
+    if (sum < -7.00) s = -7.00 - c;
+    else if (sum > 2.00) s = 2.00 - c;
+    return { S: parseFloat(s.toFixed(2)), C: parseFloat(c.toFixed(2)), A: a };
+  };
+
+  const left = getCappedVal('ls', 'lc', 'la');
+  const right = getCappedVal('rs', 'rc', 'ra');
+  const obj = { LS: left.S, LC: left.C, LA: left.A, RS: right.S, RC: right.C, RA: right.A };
+  const base64Str = btoa(JSON.stringify(obj)).replace(/=+$/, "");
+  const payload = JSON.stringify(["I610_EL", "1", base64Str]);
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&ecc=L&margin=4&data=${encodeURIComponent(payload)}`;
+
+  const img = new Image();
+  img.src = qrUrl;
+  img.onload = function() {
+    document.getElementById('qrcode').innerHTML = '';
+    document.getElementById('qrcode').appendChild(img);
+    document.getElementById('qr-container').style.display = 'block';
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  };
+}
+updateAxis();
+</script>
+</body>
+</html>
